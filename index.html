@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>回顧影集 RecapFilm HK</title>
+<meta name="description" content="把相片變成回顧影片同回顧海報：五種影片版型、四款海報版型、免費、不用註冊、相片只留在你的裝置。">
+<meta name="theme-color" content="#0e3a45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="回顧影集">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="skip">跳到主要內容</a>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon.svg" alt="" width="34" height="34" aria-hidden="true">
+    <div class="brand-text">
+      <strong data-i18n="appName">回顧影集</strong>
+      <span>RecapFilm HK · v1.2.0</span>
+    </div>
+  </div>
+  <div class="top-actions">
+    <label class="visually-hidden" for="langSelect" data-i18n="language">語言</label>
+    <select id="langSelect" aria-label="Language">
+      <option value="zh-Hant">繁體</option>
+      <option value="zh-Hans">简体</option>
+      <option value="en">EN</option>
+    </select>
+    <button id="modeBtn" type="button" class="pill-btn" aria-pressed="false"></button>
+  </div>
+</header>
+
+<main id="main" class="main">
+  <p class="privacy-strip" role="note">
+    <span aria-hidden="true">🔒</span>
+    <span data-i18n="privacyStrip">免費 · 不用註冊 · 沒有廣告 · 相片只留在你的裝置，絕不上傳</span>
+  </p>
+
+  <!-- ============ 預覽 ============ -->
+  <section id="tab-preview" class="tab-panel" aria-labelledby="nav-preview">
+    <div class="preview-layout">
+      <div class="preview-col">
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="previewCanvas" width="540" height="960" role="img" aria-label="回顧影片預覽"></canvas>
+          <div id="emptyOverlay" class="empty-overlay" hidden>
+            <p data-i18n="emptyPreview">未有相片。加幾張相，或者用示範相片試吓。</p>
+          </div>
+        </div>
+        <div class="transport">
+          <button id="playBtn" type="button" class="round-btn" aria-label="播放或暫停">⏸</button>
+          <label class="visually-hidden" for="scrub" data-i18n="scrub">預覽進度</label>
+          <input id="scrub" type="range" min="0" max="1000" value="0" step="1">
+          <span id="timeLabel" class="time-label">0.0s</span>
+        </div>
+      </div>
+
+      <div class="preview-side">
+        <h1 data-i18n="heroTitle">把相片變成回顧影片</h1>
+        <p class="lead" data-i18n="heroLead">三步完成：加相片 → 揀版型 → 匯出影片。全程喺你部裝置做，唔使帳戶。</p>
+
+        <div class="field">
+          <label for="titleInput" data-i18n="titleLabel">影片標題</label>
+          <input id="titleInput" type="text" maxlength="40" autocomplete="off">
+        </div>
+        <div class="field adv-only">
+          <label for="subtitleInput" data-i18n="subtitleLabel">副題</label>
+          <input id="subtitleInput" type="text" maxlength="60" autocomplete="off">
+        </div>
+
+        <fieldset class="field">
+          <legend data-i18n="layoutLabel">版型</legend>
+          <div id="layoutChips" class="chip-row" role="radiogroup" aria-label="版型"></div>
+          <p id="layoutHint" class="hint"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="ratioLabel">比例</legend>
+          <div class="chip-row" id="ratioChips" role="radiogroup" aria-label="比例">
+            <button type="button" class="chip" data-ratio="9:16" role="radio" aria-checked="true">9:16 <span data-i18n="ratioStory">直式</span></button>
+            <button type="button" class="chip" data-ratio="1:1" role="radio" aria-checked="false">1:1 <span data-i18n="ratioSquare">方形</span></button>
+            <button type="button" class="chip" data-ratio="16:9" role="radio" aria-checked="false">16:9 <span data-i18n="ratioWide">橫式</span></button>
+          </div>
+        </fieldset>
+
+        <button id="autoBtn" type="button" class="btn primary big" data-i18n="autoRecap">✨ 一鍵自動回顧</button>
+        <p class="hint" data-i18n="autoHint">自動按日期排序、建議版型同封面相、自動填標題；之後可再改。</p>
+        <label class="check-row"><input id="safeZoneCheck" type="checkbox"> <span data-i18n="safeZone">顯示直版安全區（IG／Threads／Shorts 掣位唔遮主體）</span></label>
+        <div class="cta-row wrap">
+          <button id="goPhotosBtn" type="button" class="btn secondary" data-i18n="stepAddPhotos">① 加相片</button>
+          <button id="goPosterBtn" type="button" class="btn secondary" data-i18n="stepPoster">做回顧海報</button>
+          <button id="goExportBtn" type="button" class="btn primary" data-i18n="stepExport">③ 匯出影片</button>
+        </div>
+        <p class="hint" id="photoCountHint"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 相片 ============ -->
+  <section id="tab-photos" class="tab-panel" aria-labelledby="nav-photos" hidden>
+    <h2 data-i18n="photosTitle">相片</h2>
+    <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="加入相片">
+      <p class="drop-big" data-i18n="dropTitle">撳呢度揀相片</p>
+      <p class="hint" data-i18n="dropHint">可多選；電腦亦可拖放相片入嚟。相片只喺裝置處理，唔會上傳。</p>
+    </div>
+    <input id="photoInput" type="file" accept="image/*" multiple hidden>
+    <div class="cta-row wrap">
+      <button id="demoBtn" type="button" class="btn secondary" data-i18n="useDemo">用示範相片試吓</button>
+      <button id="undoBtn" type="button" class="btn secondary" data-i18n="undo" disabled>↩ 復原</button>
+      <button id="redoBtn" type="button" class="btn secondary" data-i18n="redo" disabled>↪ 重做</button>
+      <button id="sortDateBtn" type="button" class="btn secondary" data-i18n="sortByDate">按日期排序</button>
+      <button id="clearPhotosBtn" type="button" class="btn danger-ghost" data-i18n="clearPhotos">清除所有相片</button>
+    </div>
+    <p class="hint" data-i18n="sortHint">排序會用相片檔案日期（讀到 EXIF 拍攝日期就用拍攝日期）；讀唔到可喺進階模式逐張改。</p>
+    <p id="photoStatus" class="status" role="status" aria-live="polite"></p>
+    <ol id="photoList" class="photo-list"></ol>
+  </section>
+
+  <!-- ============ 版型 ============ -->
+  <section id="tab-layout" class="tab-panel" aria-labelledby="nav-layout" hidden>
+    <h2 data-i18n="layoutTitle">版型與設定</h2>
+    <div id="layoutCards" class="layout-cards" role="radiogroup" aria-label="版型"></div>
+
+    <div class="settings-grid">
+      <div class="field">
+        <label for="yearInput" data-i18n="yearLabel">年份</label>
+        <input id="yearInput" type="number" min="1900" max="2100" step="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="monthSelect" data-i18n="monthLabel">月份（月曆／日記用）</label>
+        <select id="monthSelect"></select>
+      </div>
+      <div class="field">
+        <label for="perSecRange"><span data-i18n="perSecLabel">每張相秒數</span>：<output id="perSecOut"></output></label>
+        <input id="perSecRange" type="range" min="0.5" max="3" step="0.1">
+      </div>
+      <div class="field adv-only">
+        <label for="transRange"><span data-i18n="transLabel">轉場速度</span>：<output id="transOut"></output></label>
+        <input id="transRange" type="range" min="0.5" max="2" step="0.1">
+      </div>
+      <div class="field adv-only">
+        <label for="bigTextInput" data-i18n="bigTextLabel">拼字大字（留空用年份）</label>
+        <input id="bigTextInput" type="text" maxlength="8" autocomplete="off">
+      </div>
+      <fieldset class="field adv-only">
+        <legend data-i18n="fitLabel">相片填框方式</legend>
+        <div class="chip-row" id="fitChips" role="radiogroup" aria-label="填框方式">
+          <button type="button" class="chip" data-fit="cover" role="radio" aria-checked="true" data-i18n="fitCover">填滿（或會裁邊）</button>
+          <button type="button" class="chip" data-fit="blur" role="radio" aria-checked="false" data-i18n="fitBlur">唔裁切（模糊填邊）</button>
+          <button type="button" class="chip" data-fit="solid" role="radio" aria-checked="false" data-i18n="fitSolid">唔裁切（純色填邊）</button>
+        </div>
+      </fieldset>
+      <fieldset class="field">
+        <legend data-i18n="themeLabel">主題色</legend>
+        <div class="swatch-row" id="themeSwatches" role="radiogroup" aria-label="主題色"></div>
+      </fieldset>
+    </div>
+    <div class="card">
+      <h3 data-i18n="cardsTitle">標題卡與結尾卡</h3>
+      <label class="check-row"><input id="titleCardCheck" type="checkbox" checked> <span data-i18n="titleCard">開頭標題卡（用封面相）</span></label>
+      <label class="check-row"><input id="endCardCheck" type="checkbox" checked> <span data-i18n="endCard">結尾卡</span></label>
+      <div class="field">
+        <label for="endTextInput" data-i18n="endTextLabel">結尾文字</label>
+        <input id="endTextInput" type="text" maxlength="30" autocomplete="off">
+      </div>
+      <p class="hint" data-i18n="coverHint">封面相：喺「相片」頁撳 ☆ 揀一張做封面；唔揀就用第一張。</p>
+    </div>
+    <p class="hint" data-i18n="layoutNote">格數會按相片數量自動調整；每種版型有建議張數，唔夠會自動放大格仔，太多會分批輪換顯示。</p>
+  </section>
+
+  <!-- ============ 海報 ============ -->
+  <section id="tab-poster" class="tab-panel" aria-labelledby="nav-poster" hidden>
+    <h2 data-i18n="posterTitle">回顧海報</h2>
+    <p class="lead" data-i18n="posterLead">三步完成：① 揀場合 → ② 揀相 → ③ 生成海報。可以列印、貼 IG，或者紀念日送俾人。</p>
+    <div class="preview-layout">
+      <div class="preview-col">
+        <div class="canvas-wrap poster-wrap" id="posterWrap">
+          <canvas id="posterCanvas" width="620" height="877" role="img" aria-label="回顧海報預覽"></canvas>
+        </div>
+        <p class="hint" id="posterSizeInfo" aria-live="polite"></p>
+      </div>
+      <div class="preview-side">
+        <fieldset class="field">
+          <legend data-i18n="occasionLabel">① 場合</legend>
+          <div id="occasionChips" class="chip-row" role="radiogroup" aria-label="場合"></div>
+        </fieldset>
+        <div class="settings-grid">
+          <div class="field">
+            <label for="occNamesInput" data-i18n="occNamesLabel">主角名字（例如：阿明 ♥ 阿欣）</label>
+            <input id="occNamesInput" type="text" maxlength="30" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="occDateInput" data-i18n="occDateLabel">紀念日期（開始嗰日）</label>
+            <input id="occDateInput" type="date">
+          </div>
+        </div>
+        <p class="hint" id="occMilestoneHint" aria-live="polite"></p>
+        <div class="field">
+          <label for="blessingInput" data-i18n="blessingLabel">一句祝福語</label>
+          <input id="blessingInput" type="text" maxlength="40" autocomplete="off">
+          <div id="blessingChips" class="chip-row blessing-chips" aria-label="祝福語預設"></div>
+        </div>
+        <div class="cta-row wrap">
+          <button id="posterGoPhotosBtn" type="button" class="btn secondary" data-i18n="posterStepPhotos">② 揀相片</button>
+          <button id="posterAutoBtn" type="button" class="btn primary" data-i18n="posterAuto">③ ✨ 一鍵生成海報</button>
+        </div>
+        <p class="hint" data-i18n="posterAutoHint">按場合同相片數量自動揀版型、填好標題；之後可再改。</p>
+
+        <fieldset class="field">
+          <legend data-i18n="posterLayoutLabel">海報版型</legend>
+          <div id="posterCards" class="layout-cards poster-cards" role="radiogroup" aria-label="海報版型"></div>
+          <p id="posterHint" class="hint"></p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend data-i18n="posterSizeLabel">海報尺寸</legend>
+          <div id="posterSizeChips" class="chip-row" role="radiogroup" aria-label="海報尺寸"></div>
+          <p class="hint" data-i18n="posterPrintHint">列印建議：A4 用 PDF 匯出，列印時揀「實際大小／100%」；相紙或厚身紙效果更好。IG 直版 4:5、限時動態 9:16、方形 1:1 適合社交平台。</p>
+        </fieldset>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="posterTitleInput" data-i18n="posterTitleLabel">海報標題（同影片共用）</label>
+            <input id="posterTitleInput" type="text" maxlength="40" autocomplete="off">
+          </div>
+          <div class="field adv-only">
+            <label for="posterSubtitleInput" data-i18n="subtitleLabel">副題</label>
+            <input id="posterSubtitleInput" type="text" maxlength="60" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="posterYearInput" data-i18n="yearLabel">年份</label>
+            <input id="posterYearInput" type="number" min="1900" max="2100" step="1" inputmode="numeric">
+          </div>
+          <fieldset class="field">
+            <legend data-i18n="themeLabel">主題色</legend>
+            <div class="swatch-row" id="posterThemeSwatches" role="radiogroup" aria-label="主題色"></div>
+          </fieldset>
+        </div>
+
+        <div class="adv-only">
+          <div class="field">
+            <label for="posterMarginRange"><span data-i18n="posterMarginLabel">邊框留白</span>：<output id="posterMarginOut"></output></label>
+            <input id="posterMarginRange" type="range" min="0" max="100" step="5">
+          </div>
+          <label class="check-row"><input id="posterBorderCheck" type="checkbox"> <span data-i18n="posterBorderLabel">顯示邊框線</span></label>
+          <label class="check-row"><input id="posterDatesCheck" type="checkbox"> <span data-i18n="posterDatesLabel">顯示相片日期</span></label>
+          <fieldset class="field">
+            <legend data-i18n="fitLabel">相片填框方式</legend>
+            <div class="chip-row" id="posterFitChips" role="radiogroup" aria-label="填框方式">
+              <button type="button" class="chip" data-fit="cover" role="radio" aria-checked="true" data-i18n="fitCover">填滿（或會裁邊）</button>
+              <button type="button" class="chip" data-fit="blur" role="radio" aria-checked="false" data-i18n="fitBlur">唔裁切（模糊填邊）</button>
+              <button type="button" class="chip" data-fit="solid" role="radio" aria-checked="false" data-i18n="fitSolid">唔裁切（純色填邊）</button>
+            </div>
+          </fieldset>
+        </div>
+
+        <div class="cta-col">
+          <button id="exportPosterPngBtn" type="button" class="btn primary big" data-i18n="exportPosterPng">匯出海報 PNG（高清）</button>
+          <button id="exportPosterPdfBtn" type="button" class="btn secondary big" data-i18n="exportPosterPdf">匯出海報 PDF（列印用）</button>
+          <div class="cta-row wrap">
+            <button id="sharePosterBtn" type="button" class="btn secondary" data-i18n="sharePoster">分享海報</button>
+            <button id="bothBtn" type="button" class="btn secondary" data-i18n="exportBoth">一鍵出影片＋海報</button>
+          </div>
+        </div>
+        <p id="posterStatus" class="status" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 故事書 ============ -->
+  <section id="tab-story" class="tab-panel" aria-labelledby="nav-story" hidden>
+    <h2 data-i18n="storyTitle">影片故事書（配音版）</h2>
+    <p class="lead" data-i18n="storyLead">封面 → 逐頁翻頁 → 結尾頁；每頁相片加故事文字，可以逐頁自己錄音配音，匯出影片連字幕。</p>
+    <div class="preview-layout">
+      <div class="preview-col">
+        <div class="canvas-wrap poster-wrap" id="storyWrap">
+          <canvas id="storyCanvas" width="540" height="960" role="img" aria-label="故事書預覽"></canvas>
+        </div>
+        <div class="transport">
+          <button id="storyPrevBtn" type="button" class="round-btn" aria-label="上一頁">‹</button>
+          <button id="storyPlayBtn" type="button" class="round-btn" aria-label="播放預覽">▶</button>
+          <button id="storyNextBtn" type="button" class="round-btn" aria-label="下一頁">›</button>
+          <span id="storyPageLabel" class="time-label"></span>
+        </div>
+        <p class="hint" data-i18n="storyTtsNote">配音說明：逐頁錄音會真正入到匯出影片；文字轉語音只作預覽朗讀（瀏覽器錄唔入匯出），匯出要有聲請用錄音。廣東話朗讀聲線待人耳終驗，唔好信語言標示。</p>
+      </div>
+      <div class="preview-side">
+        <fieldset class="field">
+          <legend data-i18n="storySourceLabel">故事來源</legend>
+          <div id="storySourceChips" class="chip-row" role="radiogroup" aria-label="故事來源"></div>
+        </fieldset>
+        <fieldset class="field" id="storyTemplateField">
+          <legend data-i18n="storyTemplateLabel">範本</legend>
+          <div id="storyTemplateChips" class="chip-row" role="radiogroup" aria-label="範本"></div>
+        </fieldset>
+
+        <div id="scriptBox" hidden>
+          <div class="field">
+            <label for="scriptInput" data-i18n="scriptLabel">劇本／小說／故事文字（貼上）</label>
+            <textarea id="scriptInput" rows="7" data-i18n-ph="scriptPh" placeholder="貼上你嘅劇本、小說或故事大綱…"></textarea>
+          </div>
+          <div class="cta-row wrap">
+            <button id="scriptUploadBtn" type="button" class="btn secondary" data-i18n="scriptUpload">上載 .txt 文字檔</button>
+            <button id="scriptSampleBtn" type="button" class="btn secondary" data-i18n="scriptSample">用原創短故事試吓</button>
+          </div>
+          <input id="scriptFileInput" type="file" accept=".txt,text/plain" hidden>
+          <p class="hint" data-i18n="scriptFileNote">Word／PDF 暫時解析唔到，請複製文字貼上（後備方法）。文字只留喺裝置，唔上傳。</p>
+          <div class="settings-grid">
+            <div class="field">
+              <label for="episodeSelect" data-i18n="episodeLabel">每集長度（長篇自動分集）</label>
+              <select id="episodeSelect">
+                <option value="3">約 3 分鐘一集</option>
+                <option value="5">約 5 分鐘一集</option>
+                <option value="0">唔分集（全本）</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="audienceSelect" data-i18n="audienceLabel">受眾年齡</label>
+              <select id="audienceSelect"></select>
+            </div>
+          </div>
+          <fieldset class="field">
+            <legend data-i18n="artStyleLabel">畫風（本機範本圖形）</legend>
+            <div id="artStyleChips" class="chip-row" role="radiogroup" aria-label="畫風"></div>
+            <p class="hint" data-i18n="artStyleNote">冇自備圖時用原創範本圖形按畫風呈現；有相片／自備圖會優先用你嘅圖。範本圖形唔係 AI 生成圖，效果有限，誠實標示。</p>
+          </fieldset>
+          <div class="field adv-only">
+            <label for="charactersInput" data-i18n="charactersLabel">角色設定表（名字／外貌描述，保持一致性提示）</label>
+            <textarea id="charactersInput" rows="3" placeholder="例如：小燈——七歲女孩，黃色雨衣，短頭髮"></textarea>
+          </div>
+          <div class="card adv-only">
+            <h3 data-i18n="byokTitle">AI 生成插圖（進階，介面預留）</h3>
+            <p class="hint" data-i18n="byokNote">暫時未接任何 AI 供應商，唔會傳送任何文字或相片。將來接通時：Key 只存裝置、傳送前逐次確認、無 Key 照用本機範本圖形。</p>
+            <div class="field">
+              <label for="byokKeyInput" data-i18n="byokKeyLabel">API Key（只存呢部裝置，唔匯出）</label>
+              <input id="byokKeyInput" type="password" autocomplete="off">
+            </div>
+            <label class="check-row"><input id="byokConfirmCheck" type="checkbox"> <span data-i18n="byokConfirm">傳送文字去 AI 前要我逐次確認</span></label>
+          </div>
+          <p class="hint" data-i18n="copyrightNote">版權提示：請只用原創、已獲授權或公版作品；公開發布前請再確認權利。</p>
+        </div>
+
+        <fieldset class="field">
+          <legend data-i18n="ratioLabel">比例</legend>
+          <div class="chip-row" id="storyRatioChips" role="radiogroup" aria-label="比例">
+            <button type="button" class="chip" data-story-ratio="9:16" role="radio" aria-checked="true">9:16</button>
+            <button type="button" class="chip" data-story-ratio="16:9" role="radio" aria-checked="false">16:9</button>
+            <button type="button" class="chip" data-story-ratio="1:1" role="radio" aria-checked="false">1:1</button>
+          </div>
+        </fieldset>
+
+        <button id="storyDraftBtn" type="button" class="btn primary big" data-i18n="storyDraft">✨ 一鍵生成故事書草稿</button>
+        <p class="hint" data-i18n="storyDraftHint">相片模式只用你嘅日期同說明寫文字，唔捏造人物事實；劇本模式按段落／對白／長度本機拆頁，唔扮 AI 理解。之後逐頁可改。</p>
+
+        <div class="settings-grid">
+          <div class="field">
+            <label for="ttsLangSelect" data-i18n="ttsLangLabel">朗讀預覽語言</label>
+            <select id="ttsLangSelect">
+              <option value="yue">廣東話（待人耳終驗）</option>
+              <option value="zh">普通話</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="storyEpisodeSelect" data-i18n="storyEpisodeLabel">匯出邊一集</label>
+            <select id="storyEpisodeSelect"></select>
+          </div>
+        </div>
+        <label class="check-row"><input id="flipSoundCheck" type="checkbox" checked> <span data-i18n="flipSound">翻頁聲（原創合成音效）</span></label>
+        <p class="hint" data-i18n="storyMusicNote">背景音樂：喺「匯出」頁加入你自己嘅音樂，旁白時會自動降低音量（ducking）。</p>
+        <div class="cta-row wrap">
+          <button id="wholeAudioBtn" type="button" class="btn secondary" data-i18n="wholeAudio">上載整段旁白錄音（自動分頁）</button>
+          <input id="wholeAudioInput" type="file" accept="audio/*" hidden>
+        </div>
+        <p id="storyStatus" class="status" role="status" aria-live="polite"></p>
+
+        <h3 data-i18n="storyPagesTitle">逐頁編輯（文字／配音）</h3>
+        <ol id="storyPageList" class="story-page-list"></ol>
+
+        <div class="cta-col">
+          <button id="exportStoryVideoBtn" type="button" class="btn primary big" data-i18n="exportStoryVideo">匯出故事書影片</button>
+          <button id="exportStoryPdfBtn" type="button" class="btn secondary big" data-i18n="exportStoryPdf">匯出可列印故事書 PDF</button>
+          <div class="cta-row wrap">
+            <button id="exportSrtBtn" type="button" class="btn secondary" data-i18n="exportSrt">匯出字幕 .srt</button>
+            <button id="exportScriptBtn" type="button" class="btn secondary" data-i18n="exportScript">下載旁白稿</button>
+            <button id="exportStoryCoverBtn" type="button" class="btn secondary" data-i18n="exportStoryCover">匯出封面／縮圖</button>
+          </div>
+        </div>
+        <div id="storyProgressWrap" class="progress-wrap" hidden>
+          <div class="progress-track" role="progressbar" aria-label="故事書匯出進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="storyProgressBar">
+            <div id="storyProgressFill" class="progress-fill"></div>
+          </div>
+          <p id="storyProgressText" class="status" role="status" aria-live="polite"></p>
+          <button id="cancelStoryBtn" type="button" class="btn danger-ghost" data-i18n="cancel">取消匯出</button>
+        </div>
+        <div id="storyResult" class="card" hidden>
+          <h3 data-i18n="resultTitle">完成</h3>
+          <video id="storyResultVideo" controls playsinline preload="metadata"></video>
+          <p id="storyResultInfo" class="hint"></p>
+          <div class="cta-row wrap">
+            <a id="storyDownloadLink" class="btn primary" download data-i18n="download">下載影片</a>
+            <button id="shareStoryBtn" type="button" class="btn secondary" data-i18n="share">分享</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 匯出 ============ -->
+  <section id="tab-export" class="tab-panel" aria-labelledby="nav-export" hidden>
+    <h2 data-i18n="exportTitle">匯出</h2>
+
+    <div class="card" id="probeCard" aria-live="polite">
+      <h3 data-i18n="probeTitle">匯出前預告（按你部裝置實測）</h3>
+      <ul id="probeList" class="probe-list"></ul>
+    </div>
+
+    <div class="card adv-only">
+      <h3 data-i18n="musicTitle">背景音樂（進階）</h3>
+      <p class="hint" data-i18n="musicHint">可加入你自己嘅音樂檔，只喺裝置混入影片。請確保你有權使用該音樂；本程式唔內置任何音樂。</p>
+      <div class="cta-row wrap">
+        <button id="musicBtn" type="button" class="btn secondary" data-i18n="musicPick">揀音樂檔</button>
+        <button id="musicClearBtn" type="button" class="btn danger-ghost" data-i18n="musicClear" hidden>移除音樂</button>
+      </div>
+      <input id="musicInput" type="file" accept="audio/*" hidden>
+      <p id="musicStatus" class="status" role="status"></p>
+      <div class="field">
+        <label for="musicVolRange"><span data-i18n="musicVol">音樂音量</span>：<output id="musicVolOut"></output></label>
+        <input id="musicVolRange" type="range" min="0" max="100" step="5" value="80">
+      </div>
+      <label class="check-row">
+        <input id="musicFadeCheck" type="checkbox" checked>
+        <span data-i18n="musicFade">音樂淡入淡出</span>
+      </label>
+    </div>
+
+    <div class="cta-col">
+      <button id="exportVideoBtn" type="button" class="btn primary big" data-i18n="exportVideo">匯出影片</button>
+      <button id="exportCoverBtn" type="button" class="btn secondary big" data-i18n="exportCover">匯出封面 PNG</button>
+    </div>
+
+    <div id="exportProgressWrap" class="progress-wrap" hidden>
+      <div class="progress-track" role="progressbar" aria-label="匯出進度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="exportProgressBar">
+        <div id="exportProgressFill" class="progress-fill"></div>
+      </div>
+      <p id="exportProgressText" class="status" role="status" aria-live="polite"></p>
+      <button id="cancelExportBtn" type="button" class="btn danger-ghost" data-i18n="cancel">取消匯出</button>
+    </div>
+
+    <div id="exportResult" class="card" hidden>
+      <h3 data-i18n="resultTitle">完成</h3>
+      <video id="resultVideo" controls playsinline preload="metadata"></video>
+      <p id="resultInfo" class="hint"></p>
+      <div class="cta-row wrap">
+        <a id="downloadLink" class="btn primary" download data-i18n="download">下載影片</a>
+        <button id="shareBtn" type="button" class="btn secondary" data-i18n="share">分享</button>
+      </div>
+    </div>
+    <p id="exportStatus" class="status" role="status" aria-live="assertive"></p>
+
+    <div class="card">
+      <h3 data-i18n="a11yTitle">易用設定</h3>
+      <label class="check-row"><input id="largeTextCheck" type="checkbox"> <span data-i18n="largeText">大字體</span></label>
+      <label class="check-row"><input id="contrastCheck" type="checkbox"> <span data-i18n="highContrast">高對比</span></label>
+      <label class="check-row"><input id="reduceMotionCheck" type="checkbox"> <span data-i18n="reduceMotion">減少動畫（預覽唔自動播放）</span></label>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="privacyTitle">私隱與資料</h3>
+      <p class="hint" data-i18n="privacyBody">相片同音樂只喺你部裝置處理，唔上傳、唔追蹤、冇廣告、唔使註冊。設定（語言、模式、標題等）只存喺裝置；相片唔會長期儲存，重新整理頁面就會清走。</p>
+      <label class="check-row"><input id="draftCheck" type="checkbox"> <span data-i18n="draftSave">自動儲存草稿到本機（包括相片，只存呢部裝置）</span></label>
+      <p class="hint" data-i18n="draftHint">預設關閉。開啟後相片會存入瀏覽器本機資料庫方便下次繼續；隨時可用下面按鈕一鍵清除。位置（GPS）資料永遠唔會匯出。</p>
+      <button id="clearDataBtn" type="button" class="btn danger-ghost" data-i18n="clearData">清除本機設定與相片</button>
+      <p class="hint" data-i18n="installHint">提示：喺瀏覽器選單揀「加到主畫面」，就可以好似 App 咁全屏開啟，基本版面可離線使用。</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" aria-label="主要分頁">
+  <button id="nav-preview" type="button" class="nav-btn active" data-tab="preview" aria-current="page">
+    <span class="nav-icon" aria-hidden="true">▶</span><span data-i18n="navPreview">預覽</span>
+  </button>
+  <button id="nav-photos" type="button" class="nav-btn" data-tab="photos">
+    <span class="nav-icon" aria-hidden="true">▦</span><span data-i18n="navPhotos">相片</span>
+    <span id="navPhotoBadge" class="badge" hidden></span>
+  </button>
+  <button id="nav-layout" type="button" class="nav-btn" data-tab="layout">
+    <span class="nav-icon" aria-hidden="true">◧</span><span data-i18n="navLayout">版型</span>
+  </button>
+  <button id="nav-poster" type="button" class="nav-btn" data-tab="poster">
+    <span class="nav-icon" aria-hidden="true">🖼</span><span data-i18n="navPoster">海報</span>
+  </button>
+  <button id="nav-story" type="button" class="nav-btn" data-tab="story">
+    <span class="nav-icon" aria-hidden="true">📖</span><span data-i18n="navStory">故事</span>
+  </button>
+  <button id="nav-export" type="button" class="nav-btn" data-tab="export">
+    <span class="nav-icon" aria-hidden="true">⬇</span><span data-i18n="navExport">匯出</span>
+  </button>
+</nav>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>

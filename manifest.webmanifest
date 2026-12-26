@@ -1,0 +1,32 @@
+{
+  "name": "回顧影集 RecapFilm HK",
+  "short_name": "回顧影集",
+  "description": "把相片變成回顧影片同回顧海報：五種影片版型、四款海報版型、紀念日模式、免費、不用註冊、相片只留在你的裝置。",
+  "lang": "zh-Hant-HK",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e3a45",
+  "theme_color": "#0e3a45",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
